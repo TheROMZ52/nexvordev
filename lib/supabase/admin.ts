@@ -38,3 +38,11 @@ export async function checkPassword(email: string, password: string) {
   });
   return response.ok;
 }
+
+export type AuthListUser = { id: string; email?: string | null; email_confirmed_at?: string | null; user_metadata?: Record<string, unknown> | null };
+
+export async function listAuthUsers(page: number, perPage: number) {
+  const result = await adminAuth(`admin/users?page=${page}&per_page=${perPage}`);
+  const users = (Array.isArray((result.data as { users?: unknown }).users) ? (result.data as { users: AuthListUser[] }).users : []) as AuthListUser[];
+  return { ok: result.ok, users };
+}
