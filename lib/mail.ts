@@ -17,7 +17,7 @@ function mailer() {
 
 export type MailAttachment = { filename: string; content: Buffer; contentType: string };
 
-export async function sendMail(input: { to: string; subject: string; html: string; text: string; attachments?: MailAttachment[] }) {
+export async function sendMail(input: { to: string; subject: string; html: string; text: string; attachments?: MailAttachment[]; headers?: Record<string, string> }) {
   const info = await mailer().sendMail({
     from: process.env.SMTP_FROM || `NexvorDEV <${process.env.SMTP_USER}>`,
     to: input.to,
@@ -25,26 +25,58 @@ export async function sendMail(input: { to: string; subject: string; html: strin
     html: input.html,
     text: input.text,
     attachments: input.attachments,
-    headers: { "X-Auto-Response-Suppress": "OOF, AutoReply" },
+    headers: { "X-Auto-Response-Suppress": "OOF, AutoReply", ...input.headers },
   });
   return info.messageId;
 }
 
 export const esc = (value: unknown) => String(value ?? "").replace(/[&<>"']/g, ch => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[ch] as string);
 
-export function layout(options: { preheader: string; title: string; body: string; button?: { label: string; href: string }; footer?: string }) {
+const links = [
+  { label: "وب‌سایت", href: siteUrl },
+  { label: "کانال تلگرام", href: "https://t.me/NexvorDeveloper" },
+  { label: "گروه تلگرام", href: "https://t.me/NexvorDeveloper_Gap" },
+  { label: "بات پشتیبانی", href: "https://t.me/nexvordevbot" },
+];
+
+/** Highlighted box for codes, amounts or short notes inside an email body. */
+export const callout = (html: string, tone: "info" | "code" = "info") =>
+  tone === "code"
+    ? `<div dir="ltr" style="margin:18px 0;padding:20px;background:linear-gradient(135deg,#eef6ff,#f1ecff);border:1px solid #cfdcf5;border-radius:16px;text-align:center;font:bold 32px Arial,sans-serif;letter-spacing:9px;color:#0b1633">${html}</div>`
+    : `<div style="margin:18px 0;padding:16px 18px;background:#f4f7ff;border-right:4px solid #6b5bff;border-radius:12px;color:#2a3a56;font-size:14px;line-height:2">${html}</div>`;
+
+export function layout(options: { preheader: string; title: string; body: string; button?: { label: string; href: string }; footer?: string; unsubscribe?: string }) {
   const button = options.button
-    ? `<table role="presentation" cellpadding="0" cellspacing="0" style="margin:26px 0 8px"><tr><td style="background:#5cd6ff;border-radius:12px"><a href="${esc(options.button.href)}" style="display:inline-block;padding:14px 30px;color:#05101f;font:bold 15px Tahoma,Arial,sans-serif;text-decoration:none">${esc(options.button.label)}</a></td></tr></table><p style="margin:14px 0 0;color:#6b7c93;font-size:12px;line-height:1.9">اگر دکمه کار نکرد، این آدرس را در مرورگر باز کنید:<br><a href="${esc(options.button.href)}" style="color:#1d6fa5;word-break:break-all" dir="ltr">${esc(options.button.href)}</a></p>`
+    ? `<table role="presentation" cellpadding="0" cellspacing="0" style="margin:28px 0 6px"><tr><td align="center" bgcolor="#5cd6ff" style="border-radius:14px;background:#5cd6ff;background-image:linear-gradient(135deg,#7ae3ff,#8f7bff)"><a href="${esc(options.button.href)}" style="display:inline-block;padding:15px 38px;color:#050b1d;font:bold 15px Tahoma,Arial,sans-serif;text-decoration:none;border-radius:14px">${esc(options.button.label)}</a></td></tr></table><p style="margin:16px 0 0;color:#74839b;font-size:12px;line-height:1.9">اگر دکمه کار نکرد، این آدرس را در مرورگر باز کنید:<br><a href="${esc(options.button.href)}" style="color:#4a5bd4;word-break:break-all" dir="ltr">${esc(options.button.href)}</a></p>`
     : "";
-  return `<!doctype html><html lang="fa" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(options.title)}</title></head>
-<body style="margin:0;padding:0;background:#eef3f9;direction:rtl;font-family:Tahoma,Arial,sans-serif">
-<span style="display:none;max-height:0;overflow:hidden;opacity:0">${esc(options.preheader)}</span>
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#eef3f9;padding:28px 12px"><tr><td align="center">
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:600px;background:#ffffff;border-radius:18px;overflow:hidden;border:1px solid #dbe5f0">
-<tr><td style="background:#061631;padding:22px 28px"><table role="presentation" width="100%"><tr><td align="right"><img src="${siteUrl}/nexvordev-logo.jpg" width="40" height="40" alt="NexvorDEV" style="border-radius:50%;vertical-align:middle"> <span style="color:#ffffff;font:bold 18px Arial,sans-serif;vertical-align:middle;margin-right:10px" dir="ltr">NexvorDEV</span></td></tr></table></td></tr>
-<tr><td style="padding:32px 30px 26px;color:#1b2b40;font-size:15px;line-height:2.1;text-align:right"><h1 style="margin:0 0 14px;font-size:21px;color:#061631">${esc(options.title)}</h1>${options.body}${button}</td></tr>
-<tr><td style="padding:18px 30px;background:#f6f9fc;border-top:1px solid #e3ebf4;color:#7a8aa0;font-size:12px;line-height:2;text-align:right">${options.footer || "این ایمیل به‌صورت خودکار از طرف NexvorDEV ارسال شده است."}<br><a href="${siteUrl}" style="color:#1d6fa5;text-decoration:none" dir="ltr">nexvordev.ir</a></td></tr>
-</table></td></tr></table></body></html>`;
+  const linkRow = links.map(link => `<a href="${link.href}" style="color:#b8c7ee;text-decoration:none;margin:0 7px">${link.label}</a>`).join("<span style=\"color:#41507a\">·</span>");
+  const unsubscribe = options.unsubscribe
+    ? `<br><a href="${esc(options.unsubscribe)}" style="color:#8a9bc8;text-decoration:underline">لغو دریافت ایمیل‌های اطلاع‌رسانی</a>`
+    : "";
+  return `<!doctype html><html lang="fa" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light"><meta name="supported-color-schemes" content="light"><title>${esc(options.title)}</title></head>
+<body style="margin:0;padding:0;background:#080d22;direction:rtl;font-family:Tahoma,Arial,sans-serif">
+<span style="display:none;max-height:0;overflow:hidden;opacity:0;color:transparent">${esc(options.preheader)}</span>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#080d22;background-image:linear-gradient(180deg,#0b1233,#080d22);padding:30px 12px"><tr><td align="center">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:620px;background:#ffffff;border-radius:22px;overflow:hidden;border:1px solid #27325f">
+<tr><td style="background:#0b1a44;background-image:linear-gradient(135deg,#0a2a63 0%,#3b2f9e 60%,#6b3fd0 100%);padding:26px 30px"><table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr>
+<td align="right" style="vertical-align:middle"><img src="${siteUrl}/nexvordev-logo.jpg" width="46" height="46" alt="NexvorDEV" style="border-radius:50%;vertical-align:middle;border:2px solid rgba(255,255,255,.35)"><span style="color:#ffffff;font:bold 20px Arial,sans-serif;vertical-align:middle;margin-right:12px" dir="ltr">NexvorDEV</span></td>
+<td align="left" style="vertical-align:middle;color:#c9d6ff;font:12px Arial,sans-serif;letter-spacing:2px" dir="ltr">DIGITAL SOLUTIONS</td></tr></table></td></tr>
+<tr><td style="height:5px;line-height:5px;font-size:0;background:#5cd6ff;background-image:linear-gradient(90deg,#5cd6ff,#8f7bff,#ff8a5c)">&nbsp;</td></tr>
+<tr><td style="padding:36px 32px 30px;color:#26364d;font-size:15px;line-height:2.15;text-align:right"><h1 style="margin:0 0 6px;font-size:24px;line-height:1.5;color:#0b1633">${esc(options.title)}</h1><div style="width:54px;height:4px;border-radius:4px;background:#8f7bff;background-image:linear-gradient(90deg,#5cd6ff,#8f7bff);margin:0 0 20px"></div>${options.body}${button}</td></tr>
+<tr><td style="padding:22px 30px;background:#0d1535;color:#8e9bc4;font-size:12px;line-height:2.1;text-align:center">${linkRow}<br><span style="color:#7d8ab5">${options.footer || "این ایمیل به‌صورت خودکار از طرف NexvorDEV ارسال شده است."}</span>${unsubscribe}</td></tr>
+</table>
+<p style="margin:16px 0 0;color:#5a6791;font-size:11px;text-align:center" dir="ltr">© NexvorDEV · nexvordev.ir</p>
+</td></tr></table></body></html>`;
+}
+
+/** Announcement e-mail sent from the admin panel. The body is trusted HTML written by an admin. */
+export function broadcastMessage(subject: string, bodyHtml: string, unsubscribe: string, button?: { label: string; href: string }) {
+  const plain = bodyHtml.replace(/<br\s*\/?>/gi, "\n").replace(/<\/p>/gi, "\n\n").replace(/<[^>]+>/g, "").replace(/&nbsp;/g, " ").trim();
+  return {
+    subject,
+    html: layout({ preheader: plain.slice(0, 110), title: subject, body: bodyHtml, button, unsubscribe }),
+    text: `${plain}\n\n${button ? `${button.label}: ${button.href}\n\n` : ""}لغو دریافت ایمیل‌های اطلاع‌رسانی: ${unsubscribe}`,
+  };
 }
 
 export function verifyEmailMessage(name: string, link: string) {
@@ -85,7 +117,7 @@ export function telegramOtpMessage(name: string, code: string) {
     html: layout({
       preheader: "کد یک‌بارمصرف ورود یا ثبت‌نام شما",
       title: "کد تأیید حساب",
-      body: `<p style="margin:0">سلام ${esc(name)}،</p><p style="margin:12px 0 18px">برای تأیید هویت و اتصال حساب به تلگرام، کد زیر را در گفت‌وگوی بات وارد کنید. این کد فقط ۱۰ دقیقه اعتبار دارد و فقط یک‌بار قابل استفاده است.</p><div dir="ltr" style="padding:18px;background:#f3f8fd;border:1px solid #dbe5f0;border-radius:12px;text-align:center;font:bold 30px Arial,sans-serif;letter-spacing:8px;color:#061631">${esc(code)}</div>`,
+      body: `<p style="margin:0">سلام ${esc(name)}،</p><p style="margin:12px 0 18px">برای تأیید هویت و اتصال حساب به تلگرام، کد زیر را در گفت‌وگوی بات وارد کنید. این کد فقط ۱۰ دقیقه اعتبار دارد و فقط یک‌بار قابل استفاده است.</p>${callout(esc(code), "code")}`,
       footer: "اگر این درخواست را شما نداده‌اید، این ایمیل را نادیده بگیرید. رمز عبور خود را در تلگرام ارسال نکنید.",
     }),
     text: `سلام ${name}،\nکد تأیید NexvorDEV: ${code}\nاین کد ۱۰ دقیقه اعتبار دارد و فقط یک‌بار استفاده می‌شود.\nاگر این درخواست را شما نداده‌اید، این ایمیل را نادیده بگیرید.`,
