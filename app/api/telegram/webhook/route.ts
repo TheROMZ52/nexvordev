@@ -1,3 +1,4 @@
+import { mirrorToMinecraft } from "@/lib/support/minecraft";
 import { NextResponse } from "next/server";
 import { cleanText, hashAccessToken, safeEqual, supportDb } from "@/lib/support/server";
 import { escapeTelegramHtml, sendTelegramMessage, telegramApiRequest } from "@/lib/support/telegram";
@@ -737,6 +738,7 @@ async function handleCommand(message: TelegramMessage) {
       body: JSON.stringify({ status: "answered", last_message_at: now, updated_at: now }),
     });
     await notifyCustomerAboutReply(id).catch(() => null);
+    await mirrorToMinecraft(id, { body, status: "answered" });
     await reply(String(chatId), "✅ پاسخ با موفقیت ثبت شد و در چت سایت نمایش داده می‌شود.", { inline_keyboard: [[{ text: "👁 مشاهده تیکت", callback_data: `ticket:${id}` }, { text: "📬 فهرست", callback_data: "tickets:0" }]] });
     return;
   }
@@ -751,6 +753,7 @@ async function handleCommand(message: TelegramMessage) {
       await reply(String(chatId), "تیکت پیدا نشد.");
       return;
     }
+    if (command === "/close") await mirrorToMinecraft(id, { status: "closed" });
     await reply(String(chatId), command === "/close" ? "🔒 تیکت بسته شد." : "🔓 تیکت دوباره باز شد.", { inline_keyboard: [[{ text: "👁 مشاهده تیکت", callback_data: `ticket:${id}` }]] });
     return;
   }

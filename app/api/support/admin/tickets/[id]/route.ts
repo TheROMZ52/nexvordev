@@ -1,4 +1,5 @@
 import { notifyCustomerAboutReply } from "@/lib/bot/public";
+import { mirrorToMinecraft } from "@/lib/support/minecraft";
 import { cookies } from "next/headers";
 import { NextResponse } from "next/server";
 import { ADMIN_COOKIE, cleanText, isAdminSessionValid, supportDb } from "@/lib/support/server";
@@ -43,6 +44,7 @@ export async function POST(request: Request, context: Context) {
       body: JSON.stringify({ status: "answered", last_message_at: new Date().toISOString(), updated_at: new Date().toISOString() }),
     });
     await notifyCustomerAboutReply(id).catch(() => null);
+    await mirrorToMinecraft(id, { body, status: "answered" });
     return NextResponse.json({ success: true });
   } catch {
     return NextResponse.json({ error: "ارسال پاسخ انجام نشد." }, { status: 503 });
@@ -61,6 +63,7 @@ export async function PATCH(request: Request, context: Context) {
       method: "PATCH", headers: { Prefer: "return=minimal" },
       body: JSON.stringify({ status, updated_at: new Date().toISOString() }),
     });
+    if (status === "closed") await mirrorToMinecraft(id, { status });
     return NextResponse.json({ success: true });
   } catch {
     return NextResponse.json({ error: "تغییر وضعیت انجام نشد." }, { status: 503 });

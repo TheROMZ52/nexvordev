@@ -1,21 +1,13 @@
-import { timingSafeEqual } from "node:crypto";
 import { NextResponse } from "next/server";
+import { integrationAuthorized } from "@/lib/integrations";
 import { cleanText } from "@/lib/support/server";
 import { notifyAdminAboutMinecraftTicket } from "@/lib/support/telegram";
 
 export const runtime = "nodejs";
 
-function secretMatches(received: string | null) {
-  const expected = process.env.MC_SITE_SECRET || "";
-  if (!expected || !received) return false;
-  const a = Buffer.from(received);
-  const b = Buffer.from(expected);
-  return a.length === b.length && timingSafeEqual(a, b);
-}
-
 // Called by the Minecraft site when a ticket is created or a player replies.
 export async function POST(request: Request) {
-  if (!secretMatches(request.headers.get("x-integration-secret"))) return NextResponse.json({ error: "forbidden" }, { status: 403 });
+  if (!integrationAuthorized(request)) return NextResponse.json({ error: "forbidden" }, { status: 403 });
   try {
     const body = await request.json();
     const event = body.event === "reply" ? "reply" : "created";
