@@ -21,7 +21,7 @@ export function SiteHeader({ active }: { active?: string }) {
   return (
     <header className="hx-header">
       <div className="hx-bar">
-        <Link className="hx-brand" href="/" aria-label="NexvorDEV صفحه اصلی"><Image src="/nexvordev-logo.jpg" alt="لوگوی NexvorDEV" width={38} height={38} /><span>NexvorDEV</span></Link>
+        <Link className="hx-brand" href="/" aria-label="NexvorDEV صفحه اصلی"><Image src="/nexvordev-logo.png" alt="لوگوی NexvorDEV" width={38} height={38} /><span>NexvorDEV</span></Link>
         <nav className="hx-nav" aria-label="منوی اصلی">
           {links.map(link => <Link key={link.href} href={link.href} aria-current={active === link.href ? "page" : undefined}>{link.label}</Link>)}
         </nav>
@@ -36,7 +36,7 @@ export function SiteFooter() {
   return (
     <footer className="hx-footer">
       <div className="hx-wrap hx-foot">
-        <Link className="hx-brand" href="/"><Image src="/nexvordev-logo.jpg" alt="لوگوی NexvorDEV" width={36} height={36} /><span>NexvorDEV</span></Link>
+        <Link className="hx-brand" href="/"><Image src="/nexvordev-logo.png" alt="لوگوی NexvorDEV" width={36} height={36} /><span>NexvorDEV</span></Link>
         <nav>
           <Link href="/#services">خدمات</Link><Link href="/pricing">تعرفه</Link><Link href="/subdomains">ساب‌دامنه</Link><Link href="/#process">طرز کار</Link><Link href="/support">پشتیبانی</Link><Link href="/privacy">حریم خصوصی</Link><Link href="/terms">شرایط استفاده</Link>
         </nav>
