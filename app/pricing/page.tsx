@@ -9,7 +9,7 @@ export const metadata: Metadata = {
   title: "تعرفه خدمات",
   description: "تعرفه خدمات NexvorDEV؛ راه‌اندازی سرور، پلاگین و بات اختصاصی، طراحی وب‌سایت و زیرساخت، با بازه‌ی قیمت مشخص و برآورد دقیق قبل از شروع.",
   alternates: { canonical: "/pricing" },
-  openGraph: { title: "تعرفه خدمات NexvorDEV", description: "بازه قیمت و جزئیات خدمات توسعه سرورهای بازی.", url: "/pricing", images: [{ url: "/nexvordev-logo.jpg", width: 180, height: 180, alt: "لوگوی NexvorDEV" }] },
+  openGraph: { title: "تعرفه خدمات NexvorDEV", description: "بازه قیمت و جزئیات خدمات توسعه سرورهای بازی.", url: "/pricing", images: [{ url: "/nexvordev-logo.png", width: 180, height: 180, alt: "لوگوی NexvorDEV" }] },
 };
 
 const factors = [

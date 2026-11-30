@@ -33,7 +33,7 @@ export const metadata: Metadata = {
   icons: {
     icon: "/favicon.ico",
     shortcut: "/favicon.ico",
-    apple: "/nexvordev-logo.jpg",
+    apple: "/apple-touch-icon.png",
   },
   metadataBase: new URL(siteUrl),
   openGraph: {
@@ -86,7 +86,7 @@ export default function RootLayout({
                   "@id": `${siteUrl}/#organization`,
                   name: "NexvorDEV",
                   url: siteUrl,
-                  logo: `${siteUrl}/nexvordev-logo.jpg`,
+                  logo: `${siteUrl}/nexvordev-logo.png`,
                   description: "توسعه پلاگین اختصاصی، راه‌اندازی، کانفیگ و بهینه‌سازی سرورهای ماینکرفت و بازی، ساخت بات و طراحی وب‌سایت.",
                   sameAs: ["https://t.me/TheROMZDEV", "https://t.me/NexvorDeveloper", "https://t.me/NexvorDeveloper_Gap", "https://t.me/nexvordevbot"],
                   contactPoint: { "@type": "ContactPoint", contactType: "sales and support", url: "https://t.me/TheROMZDEV", availableLanguage: ["fa"] },
