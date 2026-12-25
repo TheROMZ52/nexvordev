@@ -3,6 +3,7 @@ import { supportDb } from "@/lib/support/server";
 import { clientKey, DAYS, HOURS, limited } from "@/lib/rate-limit";
 import { sessionUser } from "@/lib/supabase/server";
 import { serviceOptions } from "@/lib/services";
+import { withServerPrice } from "@/lib/subdomain-plans";
 import { notifyAdminAboutNewServiceRequest } from "@/lib/support/telegram";
 import { verifiedAccount } from "@/lib/auth/account";
 import { createInvoiceForRequest, sendInvoiceOnce } from "@/lib/invoice";
@@ -20,13 +21,14 @@ export async function POST(request: Request) {
     if (await limited(`request:ip:${clientKey(request)}`, 5, HOURS) || (user && await limited(`request:user:${user.id}`, 8, HOURS))) return NextResponse.json({ ok: false, error: "درخواست‌های زیادی ثبت شد؛ کمی بعد دوباره تلاش کن." }, { status: 429 });
     const body=await request.json();
     const name=clean(body.name,100), telegram=clean(body.telegram,100), service=clean(body.service,160);
-    const priority=clean(body.priority,20), details=clean(body.details,3000);
+    const priority=clean(body.priority,20); let details=clean(body.details,3000);
     if(!name||!telegram||!service||!details) return NextResponse.json({ok:false,error:"لطفاً همه فیلدها را کامل کن."},{status:400});
     if(!serviceOptions.includes(service)) return NextResponse.json({ok:false,error:"نوع خدمات معتبر نیست."},{status:400});
     if(!Object.hasOwn(priorities,priority)) return NextResponse.json({ok:false,error:"اولویت انتخاب‌شده معتبر نیست."},{status:400});
     if(details.length<10) return NextResponse.json({ok:false,error:"توضیحات پروژه باید حداقل ۱۰ کاراکتر باشد."},{status:400});
     if (await limited(`request:tg:${telegram.toLowerCase().replace(/^@/, "")}`, 8, DAYS)) return NextResponse.json({ ok: false, error: "تعداد درخواست‌های امروز برای این آیدی به سقف رسیده است." }, { status: 429 });
     const account = user ? await verifiedAccount() : null;
+    if(service==="درخواست خرید ساب‌دامنه") details=withServerPrice(details);
     const rows=await supportDb("nexvor_service_requests",{method:"POST",headers:{Prefer:"return=representation"},body:JSON.stringify({
       customer_name:name,telegram_contact:telegram,service_type:service,priority,details,user_id:user?.id??null,telegram_chat_id:account?.profile?.telegram_chat_id ?? null
     })}) as Array<{id:string}>;

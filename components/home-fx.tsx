@@ -14,8 +14,6 @@ export default function HomeFx() {
     body.classList.add("hx-ready");
 
     const header = document.querySelector<HTMLElement>(".hx-header");
-    const timeline = document.querySelector<HTMLElement>(".hx-timeline");
-    const steps = Array.from(document.querySelectorAll<HTMLElement>(".hx-step"));
     const depthItems = Array.from(document.querySelectorAll<HTMLElement>("[data-depth]"));
     let ticking = false;
     const update = () => {
@@ -25,11 +23,6 @@ export default function HomeFx() {
       root.style.setProperty("--hx-progress", max > 0 ? `${(y / max) * 100}%` : "0%");
       header?.classList.toggle("is-scrolled", y > 24);
       const vh = window.innerHeight;
-      if (timeline) {
-        const rect = timeline.getBoundingClientRect();
-        timeline.style.setProperty("--tl", String(clamp((vh * 0.62 - rect.top) / rect.height)));
-        steps.forEach(step => step.classList.toggle("on", step.getBoundingClientRect().top < vh * 0.66));
-      }
       if (!reduce) depthItems.forEach(item => {
         const rect = item.getBoundingClientRect();
         const offset = (rect.top + rect.height / 2 - vh / 2) * Number(item.dataset.depth);
@@ -69,8 +62,8 @@ export default function HomeFx() {
     cleanups.push(() => reveal.disconnect());
 
     const toggle = document.querySelector<HTMLElement>("[data-menu-toggle]");
-    const closeMenu = () => header?.classList.remove("menu-open");
-    const onToggle = () => header?.classList.toggle("menu-open");
+    const closeMenu = () => { header?.classList.remove("menu-open"); toggle?.setAttribute("aria-expanded", "false"); };
+    const onToggle = () => toggle?.setAttribute("aria-expanded", String(header?.classList.toggle("menu-open") ?? false));
     toggle?.addEventListener("click", onToggle);
     const menuLinks = Array.from(document.querySelectorAll<HTMLElement>(".hx-nav a"));
     menuLinks.forEach(link => link.addEventListener("click", closeMenu));

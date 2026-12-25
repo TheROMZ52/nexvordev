@@ -26,7 +26,7 @@ export function SiteHeader({ active }: { active?: string }) {
           {links.map(link => <Link key={link.href} href={link.href} aria-current={active === link.href ? "page" : undefined}>{link.label}</Link>)}
         </nav>
         <Link className="hx-cta hx-cta-sm" href="/request" data-magnetic>ثبت سفارش <ArrowUpLeft size={15} /></Link>
-        <button className="hx-burger" type="button" data-menu-toggle aria-label="منو"><i /><i /></button>
+        <button className="hx-burger" type="button" data-menu-toggle aria-label="منو" aria-expanded="false"><i /><i /></button>
       </div>
     </header>
   );

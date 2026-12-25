@@ -93,12 +93,12 @@ export default function ScratchReveal() {
       <canvas
         ref={canvasRef}
         className="scratch-reveal-canvas"
-        aria-label="برای نمایان شدن تصویر کانتر استرایک، تصویر ماینکرفت را با موس یا لمس پاک کن"
+        aria-label="برای نمایان شدن تصویر کانتر استرایک، تصویر ماینکرفت را با موس پاک کن"
         onPointerMove={(event) => {
           if (event.pointerType === "mouse") eraseAt(event);
         }}
       />
-      <div className="scratch-reveal-hint" aria-hidden="true"><span className="scratch-hint-dot" /> با موس بکش یا با انگشت لمس کن</div>
+      <div className="scratch-reveal-hint" aria-hidden="true"><span className="scratch-hint-dot" /> با موس بکش</div>
       <button className="scratch-reveal-reset" type="button" onClick={reset}>شروع دوباره ↻</button>
     </div>
   );

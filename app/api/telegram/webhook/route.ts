@@ -1,3 +1,4 @@
+import { completeTelegramSignup } from "@/lib/telegram/signup";
 import { mirrorToMinecraft } from "@/lib/support/minecraft";
 import { NextResponse } from "next/server";
 import { cleanText, hashAccessToken, safeEqual, supportDb } from "@/lib/support/server";
@@ -569,6 +570,11 @@ async function handleCommand(message: TelegramMessage) {
   const tokens = text.split(/\s+/);
   const first = text.startsWith("/") ? tokens[0].split("@")[0].toLowerCase() : null;
   const startPayload = tokens.slice(1).join(" ").trim();
+  if (first === "/start" && /^v_[A-Za-z0-9_-]{43}$/.test(startPayload)) {
+    const done = await completeTelegramSignup(startPayload.slice(2), String(chatId), message.from?.username);
+    await reply(String(chatId), done ? "✅ حسابت تأیید شد. حالا برگرد سایت و وارد شو." : "لینک نامعتبر یا منقضی شده، یا این تلگرام به حساب دیگری وصل است.");
+    return;
+  }
   if (first === "/start" && startPayload.startsWith("link_")) {
     await handleTelegramLinkStart(message, startPayload.slice(5));
     return;

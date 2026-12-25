@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { notFound, redirect } from "next/navigation";
 import InvoiceActions from "@/components/invoice-actions";
+import { emailEnabled } from "@/lib/email-enabled";
 import { PageShell } from "@/components/site-chrome";
 import { verifiedAccount } from "@/lib/auth/account";
 import { getInvoice, paymentLabels } from "@/lib/invoice";
@@ -27,7 +28,7 @@ export default async function InvoicePage({ params }: { params: Promise<{ id: st
             <div><dt>ایمیل</dt><dd dir="ltr">{invoice.customer_email}</dd></div>
           </dl>
           <div className="inv-line"><span>{invoice.description}</span><strong>{invoice.amount === null ? "پس از بررسی اعلام می‌شود" : `${invoice.amount.toLocaleString("fa-IR")} تومان`}</strong></div>
-          <InvoiceActions id={invoice.id} />
+          <InvoiceActions id={invoice.id} emailEnabled={emailEnabled()} />
         </article>
       </section>
     </PageShell>

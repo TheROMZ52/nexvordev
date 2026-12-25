@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useState } from "react";
 import { ArrowRight, Download, Mail } from "lucide-react";
 
-export default function InvoiceActions({ id }: { id: string }) {
+export default function InvoiceActions({ id, emailEnabled }: { id: string; emailEnabled: boolean }) {
   const [state, setState] = useState<"idle" | "busy" | "ok" | "error">("idle");
   const [message, setMessage] = useState("");
 
@@ -21,7 +21,7 @@ export default function InvoiceActions({ id }: { id: string }) {
   return (
     <div className="inv-actions">
       <a className="hx-cta hx-cta-sm" href={`/api/account/invoices/${id}/pdf`}><Download size={15} /> دانلود PDF</a>
-      <button className="hx-ghost" type="button" onClick={resend} disabled={state === "busy"}><Mail size={15} /> {state === "busy" ? "در حال ارسال…" : "ارسال مجدد به ایمیل"}</button>
+      {emailEnabled && <button className="hx-ghost" type="button" onClick={resend} disabled={state === "busy"}><Mail size={15} /> {state === "busy" ? "در حال ارسال…" : "ارسال مجدد به ایمیل"}</button>}
       <Link className="hx-ghost" href="/account?tab=invoices"><ArrowRight size={15} /> بازگشت</Link>
       {message && <p className={state === "ok" ? "account-notice" : "account-error"} role="status">{message}</p>}
     </div>

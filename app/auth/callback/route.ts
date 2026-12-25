@@ -1,6 +1,9 @@
 import { NextResponse } from "next/server";
 import { cookies } from "next/headers";
 import { createServerClient } from "@supabase/ssr";
+import { updateAuthUser } from "@/lib/supabase/admin";
+import { unlinkTelegram } from "@/lib/telegram/link";
+import { scrambledPassword } from "@/lib/telegram/signup";
 
 export const dynamic = "force-dynamic";
 
@@ -15,8 +18,13 @@ export async function GET(request: Request) {
         setAll: list => list.forEach(({ name, value, options }) => store.set(name, value, options)),
       },
     });
-    const { error } = await supabase.auth.exchangeCodeForSession(code);
+    const { data, error } = await supabase.auth.exchangeCodeForSession(code);
     if (!error) {
+      const user = data.user;
+      if (user?.app_metadata?.tg_verified) {
+        await updateAuthUser(user.id, { password: scrambledPassword(), app_metadata: { tg_verified: false } });
+        await unlinkTelegram(user.id);
+      }
       const next = searchParams.get("next") || "";
       return NextResponse.redirect(`${origin}${next.startsWith("/") && !next.startsWith("//") ? next : "/account"}`);
     }

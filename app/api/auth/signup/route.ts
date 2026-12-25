@@ -1,10 +1,11 @@
 import { NextResponse } from "next/server";
 import { clientKey, HOURS, limited } from "@/lib/rate-limit";
-import { createAuthUser, deleteAuthUser } from "@/lib/supabase/admin";
+import { createAuthUser, deleteAuthUser, updateAuthUser } from "@/lib/supabase/admin";
 import { createEmailToken, getProfileByEmail, normalizeEmail, upsertProfile, validEmail } from "@/lib/auth/account";
 import { sendMail, verifyEmailMessage } from "@/lib/mail";
 import { siteUrl } from "@/lib/site";
 import { emailEnabled } from "@/lib/email-enabled";
+import { telegramSignupUrl } from "@/lib/telegram/signup";
 
 export const runtime = "nodejs";
 
@@ -12,7 +13,6 @@ const fail = (error: string, status = 400) => NextResponse.json({ ok: false, err
 const clean = (value: unknown, max: number) => String(value ?? "").replace(/\s+/g, " ").trim().slice(0, max);
 
 export async function POST(request: Request) {
-  if (!emailEnabled()) return NextResponse.json({ ok: false, error: "سرویس ایمیل فعلاً در دسترس نیست." }, { status: 503 });
   let body: Record<string, unknown>;
   try { body = await request.json(); } catch { return fail("درخواست نامعتبر است."); }
   const firstName = clean(body.first_name, 40);
@@ -37,6 +37,11 @@ export async function POST(request: Request) {
       }
       userId = String(created.data.id);
       await upsertProfile({ user_id: userId, email, first_name: firstName, last_name: lastName, email_verified_at: null });
+    }
+    if (!emailEnabled()) {
+      // The link is shown only to this visitor, so their latest password is the right one.
+      if (existing && !(await updateAuthUser(userId, { password })).ok) return fail("ساخت حساب انجام نشد؛ دوباره تلاش کن.", 502);
+      return NextResponse.json({ ok: true, telegramUrl: await telegramSignupUrl(userId) });
     }
     const token = await createEmailToken(userId, "verify", 24 * HOURS);
     try {

@@ -2,13 +2,8 @@
 
 import { FormEvent, useMemo, useState } from "react";
 import { AlertCircle, CheckCircle2, LoaderCircle, Send, Check } from "lucide-react";
+import { subdomainPlans as plans } from "@/lib/subdomain-plans";
 
-const plans = [
-  { id: "1m", label: "یک‌ماهه", days: "۳۰ روز", price: 25000 },
-  { id: "3m", label: "سه‌ماهه", days: "۹۰ روز", price: 60000 },
-  { id: "6m", label: "شش‌ماهه", days: "۱۸۰ روز", price: 100000 },
-  { id: "12m", label: "یک‌ساله", days: "۳۶۵ روز", price: 160000 },
-];
 
 const money = (value: number) => new Intl.NumberFormat("fa-IR").format(value);
 
@@ -16,6 +11,7 @@ export default function SubdomainOrderForm() {
   const [label, setLabel] = useState("");
   const [plan, setPlan] = useState("3m");
   const [telegram, setTelegram] = useState("");
+  const [name, setName] = useState("");
   const [details, setDetails] = useState("");
   const [status, setStatus] = useState<"idle" | "sending" | "success" | "error">("idle");
   const [error, setError] = useState("");
@@ -45,7 +41,7 @@ export default function SubdomainOrderForm() {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          name: "درخواست خرید ساب‌دامنه",
+          name,
           telegram,
           service: "درخواست خرید ساب‌دامنه",
           priority: "normal",
@@ -87,6 +83,11 @@ export default function SubdomainOrderForm() {
           <span dir="ltr">.nexvordev.ir</span>
         </div>
         <div className="subdomain-hint"><small>فقط حروف انگلیسی، عدد و خط تیره؛ نام‌های رزروشده یا تکراری قابل ثبت نیستند.</small><strong className={label.length === 0 ? "" : validName ? "valid" : "invalid"} dir="ltr">{normalized ? (validName ? "✓ نام از نظر ساختار معتبر است" : "نام نامعتبر است") : "نام را وارد کن"}</strong></div><div className="subdomain-live-preview" aria-live="polite"><span>پیش‌نمایش آدرس</span><strong dir="ltr">{normalized || "yourname"}.nexvordev.ir</strong></div>
+      </label>
+
+      <label className="subdomain-field">
+        نام و نام خانوادگی
+        <input value={name} onChange={event => setName(event.target.value)} required minLength={2} maxLength={100} />
       </label>
 
       <label className="subdomain-field">

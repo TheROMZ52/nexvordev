@@ -34,6 +34,7 @@ export default function AccountForm({ emailEnabled = true }: { emailEnabled?: bo
   const [notice, setNotice] = useState("");
   const [show, setShow] = useState(false);
   const [sentTo, setSentTo] = useState("");
+  const [botUrl, setBotUrl] = useState("");
 
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
@@ -50,7 +51,7 @@ export default function AccountForm({ emailEnabled = true }: { emailEnabled?: bo
 
   async function post(url: string, payload: Record<string, unknown>) {
     const response = await fetch(url, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) });
-    return (await response.json().catch(() => ({ ok: false }))) as { ok?: boolean; error?: string };
+    return (await response.json().catch(() => ({ ok: false }))) as { ok?: boolean; error?: string; telegramUrl?: string };
   }
 
   async function submit(event: FormEvent<HTMLFormElement>) {
@@ -62,7 +63,7 @@ export default function AccountForm({ emailEnabled = true }: { emailEnabled?: bo
     try {
       if (mode === "signup") {
         const result = await post("/api/auth/signup", { first_name: form.get("first_name"), last_name: form.get("last_name"), email, password });
-        if (result.ok) { setSentTo(email); setMode("sent"); } else setError(result.error || "ساخت حساب انجام نشد.");
+        if (result.ok) { setSentTo(email); setBotUrl(result.telegramUrl || ""); setMode("sent"); } else setError(result.error || "ساخت حساب انجام نشد.");
       } else if (mode === "forgot") {
         const result = await post("/api/auth/forgot", { email });
         if (result.ok) setNotice("اگر این ایمیل ثبت شده باشد، لینک بازیابی برایش ارسال شد."); else setError(result.error || "ارسال انجام نشد.");
@@ -96,17 +97,24 @@ export default function AccountForm({ emailEnabled = true }: { emailEnabled?: bo
     if (failure) setError("ورود با این روش در دسترس نیست.");
   }
 
-  if (ready && signedIn) return <AccountDashboard />;
+  if (ready && signedIn) return <AccountDashboard emailEnabled={emailEnabled} />;
 
   const title = mode === "signup" ? "ساخت حساب کاربری" : mode === "forgot" ? "بازیابی رمز عبور" : mode === "sent" ? "ایمیل خود را بررسی کن" : "ورود به حساب";
-  const sub = mode === "signup" ? (emailEnabled ? "با ایمیل خودت حساب بساز" : "یک روش ورود را انتخاب کن") : mode === "forgot" ? (!emailEnabled ? "" : "ایمیل حسابت را وارد کن تا لینک بازیابی بفرستیم") : mode === "sent" ? "" : "به حساب کاربری خود وارد شو";
+  const sub = mode === "signup" ? (emailEnabled ? "با ایمیل خودت حساب بساز" : "ایمیل فعلاً در دسترس نیست؛ حسابت را با تلگرام تأیید می‌کنی") : mode === "forgot" ? (!emailEnabled ? "" : "ایمیل حسابت را وارد کن تا لینک بازیابی بفرستیم") : mode === "sent" ? "" : "به حساب کاربری خود وارد شو";
 
   return (
     <div className="account-orb">
       <div className="account-ring" aria-hidden />
       <div className="account-card">
         <span className="account-kicker">NEXVORDEV</span>
-        {!ready ? null : mode === "sent" ? (
+        {!ready ? null : mode === "sent" && botUrl ? (
+          <>
+            <h1>تأیید با تلگرام</h1>
+            <p className="account-sub">بات را باز کن و Start را بزن، بعد برگرد و وارد شو.</p>
+            <a className="account-submit" href={botUrl} target="_blank" rel="noreferrer">باز کردن بات تلگرام</a>
+            <button className="account-link" type="button" onClick={() => { setMode("login"); setBotUrl(""); }}>بازگشت به ورود</button>
+          </>
+        ) : mode === "sent" ? (
           <>
             <MailCheck size={34} className="account-mailicon" />
             <h1>{title}</h1>
@@ -130,12 +138,12 @@ export default function AccountForm({ emailEnabled = true }: { emailEnabled?: bo
                 <div className="account-or"><span>یا</span></div>
               </>
             )}
-            {!emailEnabled && mode !== "login" ? (
+            {!emailEnabled && mode === "forgot" ? (
               <div className="account-offline" role="status">
                 <span className="account-offline-icon"><MailX size={26} aria-hidden /></span>
                 <strong>ایمیل فعلاً در دسترس نیست</strong>
-                <p>{mode === "signup" ? "ساخت حساب با ایمیل موقتاً غیرفعاله. با یکی از دکمه‌های بالا وارد شو." : "بازیابی رمز موقتاً غیرفعاله. برای کمک به پشتیبانی پیام بده."}</p>
-                {mode === "forgot" && <a href="/support">رفتن به پشتیبانی</a>}
+                <p>بازیابی رمز موقتاً غیرفعاله. برای کمک به پشتیبانی پیام بده.</p>
+                <a href="/support">رفتن به پشتیبانی</a>
               </div>
             ) : (
             <form onSubmit={submit} className="account-fields">

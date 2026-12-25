@@ -30,7 +30,7 @@ async function api(url: string, method: string, body?: Record<string, unknown>) 
   return (await response.json().catch(() => ({ ok: false }))) as { ok?: boolean; error?: string };
 }
 
-export default function AccountDashboard() {
+export default function AccountDashboard({ emailEnabled }: { emailEnabled: boolean }) {
   const supabase = useMemo(() => supabaseBrowser(), []);
   const [avatarBroken, setAvatarBroken] = useState(false);
   const [info, setInfo] = useState<Info | null>(null);
@@ -181,8 +181,8 @@ export default function AccountDashboard() {
         {header}
         <div className="dash-verify hx-glass">
           <MailWarning size={28} />
-          <div><strong>ایمیلت هنوز تأیید نشده</strong><p>لینک تأیید به <span dir="ltr">{info.email}</span> ارسال شده. بعد از تأیید، ثبت سفارش و تیکت فعال می‌شود.</p></div>
-          <button className="hx-cta hx-cta-sm" type="button" onClick={resendVerify}>ارسال مجدد ایمیل</button>
+          <div><strong>ایمیلت هنوز تأیید نشده</strong><p>{emailEnabled ? <>لینک تأیید به <span dir="ltr">{info.email}</span> ارسال شده. </> : "خارج شو و دوباره ثبت‌نام کن تا از بات تلگرام تأیید کنی. "}بعد از تأیید، ثبت سفارش و تیکت فعال می‌شود.</p></div>
+          {emailEnabled && <button className="hx-cta hx-cta-sm" type="button" onClick={resendVerify}>ارسال مجدد ایمیل</button>}
         </div>
         {notice && <p className="account-notice">{notice}</p>}
         {error && <p className="support-error">{error}</p>}
@@ -251,10 +251,10 @@ export default function AccountDashboard() {
           <div className="dash-inv-actions">
             <Link className="dash-mini" href={`/account/invoices/${invoice.id}`}><ArrowUpLeft size={14} /> مشاهده</Link>
             <a className="dash-mini" href={`/api/account/invoices/${invoice.id}/pdf`}><Download size={14} /> PDF</a>
-            <button className="dash-mini" type="button" onClick={() => resendInvoice(invoice.id)} disabled={busyInvoice === invoice.id}><Mail size={14} /> {busyInvoice === invoice.id ? "در حال ارسال…" : "ارسال مجدد"}</button>
+            {emailEnabled && <button className="dash-mini" type="button" onClick={() => resendInvoice(invoice.id)} disabled={busyInvoice === invoice.id}><Mail size={14} /> {busyInvoice === invoice.id ? "در حال ارسال…" : "ارسال مجدد"}</button>}
           </div>
         </article>
-      ))}</div> : <div className="dash-empty hx-glass"><FileText size={26} /><strong>فاکتوری وجود ندارد</strong><p>بعد از ثبت هر سفارش، فاکتور آن به ایمیلت ارسال و اینجا نگهداری می‌شود.</p></div>)}
+      ))}</div> : <div className="dash-empty hx-glass"><FileText size={26} /><strong>فاکتوری وجود ندارد</strong><p>فاکتور هر سفارش همین‌جا نگهداری می‌شود.</p></div>)}
 
       {tab === "tickets" && (tickets.length ? <div className="dash-list">{tickets.map(ticket => (
         <Link className="dash-item hx-glass dash-link" key={ticket.id} href={`/support/ticket/${ticket.id}`}>
