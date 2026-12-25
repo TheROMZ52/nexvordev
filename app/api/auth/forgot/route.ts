@@ -3,10 +3,12 @@ import { clientKey, HOURS, limited } from "@/lib/rate-limit";
 import { createEmailToken, displayName, getProfileByEmail, normalizeEmail, validEmail } from "@/lib/auth/account";
 import { resetEmailMessage, sendMail } from "@/lib/mail";
 import { siteUrl } from "@/lib/site";
+import { emailEnabled } from "@/lib/email-enabled";
 
 export const runtime = "nodejs";
 
 export async function POST(request: Request) {
+  if (!emailEnabled()) return NextResponse.json({ ok: false, error: "سرویس ایمیل فعلاً در دسترس نیست." }, { status: 503 });
   const ok = NextResponse.json({ ok: true });
   try {
     const body = await request.json();

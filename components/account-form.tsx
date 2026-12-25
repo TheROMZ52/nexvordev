@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState, type FormEvent } from "react";
-import { Eye, EyeOff, Lock, Mail, MailCheck, ShieldCheck, User } from "lucide-react";
+import { Eye, EyeOff, Lock, Mail, MailCheck, MailX, ShieldCheck, User } from "lucide-react";
 import { supabaseBrowser } from "@/lib/supabase/client";
 import AccountDashboard from "@/components/account-dashboard";
 
@@ -24,7 +24,7 @@ function DiscordIcon() {
 
 const safeNext = (value: string | null) => (value && value.startsWith("/") && !value.startsWith("//") ? value : "");
 
-export default function AccountForm() {
+export default function AccountForm({ emailEnabled = true }: { emailEnabled?: boolean }) {
   const supabase = useMemo(() => supabaseBrowser(), []);
   const [mode, setMode] = useState<Mode>("login");
   const [signedIn, setSignedIn] = useState(false);
@@ -99,7 +99,7 @@ export default function AccountForm() {
   if (ready && signedIn) return <AccountDashboard />;
 
   const title = mode === "signup" ? "ساخت حساب کاربری" : mode === "forgot" ? "بازیابی رمز عبور" : mode === "sent" ? "ایمیل خود را بررسی کن" : "ورود به حساب";
-  const sub = mode === "signup" ? "با ایمیل خودت حساب بساز" : mode === "forgot" ? "ایمیل حسابت را وارد کن تا لینک بازیابی بفرستیم" : mode === "sent" ? "" : "به حساب کاربری خود وارد شو";
+  const sub = mode === "signup" ? (emailEnabled ? "با ایمیل خودت حساب بساز" : "یک روش ورود را انتخاب کن") : mode === "forgot" ? (!emailEnabled ? "" : "ایمیل حسابت را وارد کن تا لینک بازیابی بفرستیم") : mode === "sent" ? "" : "به حساب کاربری خود وارد شو";
 
   return (
     <div className="account-orb">
@@ -130,6 +130,14 @@ export default function AccountForm() {
                 <div className="account-or"><span>یا</span></div>
               </>
             )}
+            {!emailEnabled && mode !== "login" ? (
+              <div className="account-offline" role="status">
+                <span className="account-offline-icon"><MailX size={26} aria-hidden /></span>
+                <strong>ایمیل فعلاً در دسترس نیست</strong>
+                <p>{mode === "signup" ? "ساخت حساب با ایمیل موقتاً غیرفعاله. با یکی از دکمه‌های بالا وارد شو." : "بازیابی رمز موقتاً غیرفعاله. برای کمک به پشتیبانی پیام بده."}</p>
+                {mode === "forgot" && <a href="/support">رفتن به پشتیبانی</a>}
+              </div>
+            ) : (
             <form onSubmit={submit} className="account-fields">
               {mode === "signup" && (
                 <div className="account-two">
@@ -150,6 +158,7 @@ export default function AccountForm() {
               {sentTo && mode === "login" && error.includes("تأیید") && <button type="button" className="account-link" onClick={resend}>ارسال مجدد ایمیل تأیید</button>}
               <button className="account-submit" type="submit" disabled={busy}>{busy ? "کمی صبر کن…" : mode === "signup" ? "ساخت حساب" : mode === "forgot" ? "ارسال لینک بازیابی" : "ورود"}</button>
             </form>
+            )}
             <p className="account-switch">
               {mode === "signup" ? "قبلاً حساب ساخته‌ای؟" : mode === "forgot" ? "یادت اومد؟" : "هنوز حساب نداری؟"}{" "}
               <button type="button" onClick={() => { setMode(mode === "login" ? "signup" : "login"); setError(""); setNotice(""); }}>{mode === "login" ? "ساخت حساب" : "ورود"}</button>

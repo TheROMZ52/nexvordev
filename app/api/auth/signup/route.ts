@@ -4,6 +4,7 @@ import { createAuthUser, deleteAuthUser } from "@/lib/supabase/admin";
 import { createEmailToken, getProfileByEmail, normalizeEmail, upsertProfile, validEmail } from "@/lib/auth/account";
 import { sendMail, verifyEmailMessage } from "@/lib/mail";
 import { siteUrl } from "@/lib/site";
+import { emailEnabled } from "@/lib/email-enabled";
 
 export const runtime = "nodejs";
 
@@ -11,6 +12,7 @@ const fail = (error: string, status = 400) => NextResponse.json({ ok: false, err
 const clean = (value: unknown, max: number) => String(value ?? "").replace(/\s+/g, " ").trim().slice(0, max);
 
 export async function POST(request: Request) {
+  if (!emailEnabled()) return NextResponse.json({ ok: false, error: "سرویس ایمیل فعلاً در دسترس نیست." }, { status: 503 });
   let body: Record<string, unknown>;
   try { body = await request.json(); } catch { return fail("درخواست نامعتبر است."); }
   const firstName = clean(body.first_name, 40);
