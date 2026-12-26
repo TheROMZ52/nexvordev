@@ -47,3 +47,10 @@
 .mt::before{background:radial-gradient(#8fc4ff24 1px,transparent 1.5px) 0 0/26px 26px,radial-gradient(70% 50% at 85% 8%,#1b6cff30,transparent),radial-gradient(60% 45% at 5% 75%,#8f7bff22,transparent)}
 .mt::after{opacity:.16;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 800 1200' fill='none' stroke-width='7' stroke-linecap='round'%3E%3Cpath stroke='%235ef2a0' d='M-20 160H180L300 280V560L420 680H820'/%3E%3Cpath stroke='%235cd6ff' d='M660-20V220L540 340H240L100 480V1220'/%3E%3Cpath stroke='%23b69cff' d='M-20 900H260L400 760H620L720 860V1220'/%3E%3Cpath stroke='%23ffb45c' d='M820 120L700 240V520L560 660V940L440 1060H-20'/%3E%3Cg fill='%23040815' stroke='%23eaf2ff' stroke-width='5'%3E%3Ccircle cx='300' cy='420' r='11'/%3E%3Ccircle cx='540' cy='340' r='11'/%3E%3Ccircle cx='400' cy='760' r='11'/%3E%3Ccircle cx='700' cy='400' r='11'/%3E%3Ccircle cx='100' cy='700' r='11'/%3E%3C/g%3E%3C/svg%3E") center/cover}
 .mt #smp{background:transparent}
+
+.mt-blog{max-width:760px;padding-block:130px 70px}
+.mt-blog p{color:var(--mute,#93a8c6);line-height:2.3}
+.mt-blog small{color:#5ef2a0}
+.hx .mt-post{display:block;margin-top:16px;padding:22px;border-radius:22px;border:1px solid #82c8ff24;background:#070d1c}
+.mt-post h2{margin:6px 0;font-size:20px}
+.mt-blog article h2,article.mt-blog h2{margin:28px 0 6px;font-size:22px;color:#5cd6ff}
