@@ -1,3 +1,4 @@
+import { plainText, sendRubikaMessage } from "@/lib/rubika/api";
 import "server-only";
 import { supportDb } from "@/lib/support/server";
 
@@ -135,6 +136,8 @@ export async function telegramApiRequest(method: string, payload: Record<string,
 }
 
 export async function sendTelegramMessage(chatId: string, text: string, options?: Record<string, unknown>) {
+  // Orders created in the Rubika bot store their chat as "rubika:<id>".
+  if (chatId.startsWith("rubika:")) return sendRubikaMessage(chatId.slice(7), plainText(text));
   return telegramApiRequest("sendMessage", {
     chat_id: chatId,
     text,
