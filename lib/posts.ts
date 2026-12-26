@@ -1,21 +1,11 @@
-// برای مطلب جدید، یک آیتم به ابتدای این آرایه اضافه کن.
-// هر رشته‌ی body یک پاراگراف است؛ رشته‌ای که با "## " شروع شود تیتر می‌شود.
-export const posts = [
-  {
-    slug: "minecraft-server-lag",
-    title: "لگ سرور ماینکرفت از کجا میاد؟",
-    date: "2026-12-26",
-    summary: "قبل از خریدن رم بیشتر، این چند مورد را بررسی کن.",
-    body: [
-      "لگ همیشه از کمبود رم نیست. اول باید بفهمی مشکل از سرور است یا از اینترنت بازیکن.",
-      "## اول اندازه بگیر",
-      "پلاگین spark نشان می‌دهد هر تیک چقدر طول می‌کشد و کدام بخش سنگین است. TPS سالم نزدیک ۲۰ است.",
-      "## مقصرهای معمول",
-      "فاصله‌ی دید و شبیه‌سازی زیاد، انبوه موجودات در فارم‌ها و تولید چانک جدید هنگام بازی، از دلایل رایج‌اند.",
-      "## قدم بعدی",
-      "هر بار فقط یک تنظیم را عوض کن و دوباره اندازه بگیر تا بفهمی کدام تغییر اثر داشته.",
-    ],
-  },
-];
+import "server-only";
+import { supportDb } from "@/lib/support/server";
+
+export type Post = { id: string; slug: string; title: string; summary: string; body: string; published: boolean; created_at: string };
+
+export async function publishedPosts(): Promise<Post[]> {
+  try { return await supportDb("nexvor_posts?published=is.true&order=created_at.desc&limit=200") as Post[]; }
+  catch { return []; }
+}
 
 export const postDate = (date: string) => new Intl.DateTimeFormat("fa-IR", { dateStyle: "long" }).format(new Date(date));

@@ -294,3 +294,8 @@
 .broadcast-progress{margin:0;font-size:13px;opacity:.85}
 @media(max-width:640px){.broadcast-row{grid-template-columns:1fr}}
 .support-ok{display:flex;align-items:center;gap:10px;margin:0;padding:12px 16px;border-radius:14px;font-size:13px;line-height:1.9;background:rgba(80,220,160,.1);border:1px solid rgba(80,220,160,.3);color:#8cf0c4}
+
+.blog-admin{display:grid;gap:16px;padding:16px;overflow:auto}
+.blog-admin-list,.blog-admin form{display:flex;flex-direction:column;gap:8px}
+.blog-admin input:not([type=checkbox]),.blog-admin textarea,.blog-admin button{font:inherit;color:#eaf2ff;background:#0a1426;border:1px solid #82c8ff33;border-radius:12px;padding:10px 12px}
+.blog-admin button{cursor:pointer}
