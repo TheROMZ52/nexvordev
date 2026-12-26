@@ -1,11 +1,12 @@
 import type { Metadata } from "next";
+import type { CSSProperties } from "react";
+import "./metro.css";
 import Link from "next/link";
-import { ArrowLeft, ArrowUpLeft, Blocks, Check, Code2, Globe, LifeBuoy, Server } from "lucide-react";
+import { ArrowLeft, Blocks, Code2, Globe, LifeBuoy, Server } from "lucide-react";
 import HomeFx from "@/components/home-fx";
-import ScratchReveal from "@/components/scratch-reveal";
 import HelpedBar from "@/components/helped-bar";
 import SmpStatus from "@/components/smp-status";
-import { SiteFooter, SiteHeader, Words } from "@/components/site-chrome";
+import { SiteFooter, SiteHeader } from "@/components/site-chrome";
 import { serviceGroups } from "@/lib/services";
 
 export const metadata: Metadata = {
@@ -14,7 +15,6 @@ export const metadata: Metadata = {
   alternates: { canonical: "/" },
 };
 
-const total = serviceGroups.filter(group => group.label !== "سایر").reduce((sum, group) => sum + group.options.length, 0);
 const groupMeta = [
   { icon: Blocks, text: "نصب، کانفیگ و راه‌اندازی کامل سرور و گیم‌مودها." },
   { icon: Code2, text: "پلاگین، ربات و ابزارهای اختصاصی متناسب با نیاز پروژه." },
@@ -29,80 +29,56 @@ const steps = [
   ["تحویل", "خروجی نهایی طبق توافق تحویل داده می‌شود."],
 ];
 
+const colors = ["#5ef2a0", "#5cd6ff", "#b69cff", "#ffb45c", "#ff7d9c"];
+const fa = (n: number) => n.toLocaleString("fa-IR");
+const line = (i: number) => ({ "--line-color": colors[i] }) as CSSProperties;
+const groups = serviceGroups.filter(group => group.label !== "سایر");
+
 export default function Home() {
   return (
-    <main className="hx">
+    <main className="hx mt">
       <HomeFx />
-      <div className="hx-progress" aria-hidden="true" />
       <SiteHeader />
-      <section className="hx-hero" id="top">
-        <ScratchReveal />
-        <div className="hx-veil" aria-hidden="true" />
-        <div className="hx-wrap hx-hero-in">
-          <div className="hx-hero-copy">
-            <div className="hx-badge">توسعه، وب و زیرساخت سرورهای بازی</div>
-            <h1>
-              <span className="hx-line"><Words text="سرور و نرم‌افزاری که" /></span>
-              <span className="hx-line hx-grad">می‌شه بهش تکیه کرد.</span>
-            </h1>
-            <p className="hx-lead">راه‌اندازی و کانفیگ سرور ماینکرفت، پلاگین و بات اختصاصی، طراحی وب‌سایت و زیرساخت. قبل از شروع، محدوده‌ی کار و هزینه رو روشن می‌کنیم و تا تحویل، مسیر سفارش قابل پیگیریه.</p>
-            <div className="hx-actions">
-              <Link className="hx-cta" href="/request">ثبت سفارش <ArrowLeft size={18} /></Link>
-              <Link className="hx-ghost" href="/pricing">دیدن تعرفه</Link>
-            </div>
-            <dl className="hx-facts">
-              <div><dt>دسته‌ی خدمت</dt><dd>{(groupMeta.length).toLocaleString("fa-IR")}</dd></div>
-              <div><dt>خدمت مشخص</dt><dd>{total.toLocaleString("fa-IR")}</dd></div>
-              <div><dt>شروع تعرفه</dt><dd>{(65000).toLocaleString("fa-IR")}<small>تومان</small></dd></div>
-            </dl>
+      <section className="hx-wrap mt-hero" id="top">
+        <div>
+          <p className="mt-kicker">ایستگاه مبدأ: ایده‌ی تو</p>
+          <h1>سوار شو،<br /><em>تا تحویل</em> می‌رسونیمت.</h1>
+          <p className="mt-lead">سرور ماینکرفت، پلاگین و بات اختصاصی، وب‌سایت و زیرساخت. خطت رو انتخاب کن.</p>
+          <div className="hx-actions">
+            <Link className="hx-cta" href="/request">ثبت سفارش <ArrowLeft size={18} /></Link>
+            <Link className="hx-ghost" href="/pricing">تعرفه از {fa(65000)} تومان</Link>
           </div>
         </div>
+        <nav className="mt-board" aria-label="خطوط خدمات">
+          <header><span>تابلوی خطوط</span><i aria-hidden="true" /></header>
+          {groups.map((group, i) => (
+            <a key={group.label} href={`#line-${i + 1}`} style={line(i)}>
+              <b>{fa(i + 1)}</b><span>{group.label}</span><small>{fa(group.options.length)} ایستگاه</small>
+            </a>
+          ))}
+        </nav>
       </section>
       <SmpStatus />
-      <section className="hx-section" id="services">
-        <div className="hx-wrap">
-          <div className="hx-head" data-reveal>
-            <h2><Words text="خدماتی که ارائه می‌دیم" /></h2>
-            <p>پنج دسته‌ی خدمت با {total.toLocaleString("fa-IR")} خدمت مشخص. اگه چیزی دقیقاً در فهرست نبود، توی فرم سفارش می‌تونی توضیح بدی.</p>
-          </div>
-          <div className="hx-svc-grid">
-            {serviceGroups.filter(group => group.label !== "سایر").map((group, index) => { const meta = groupMeta[index]; const Icon = meta.icon; return (
-              <article className="hx-svc" key={group.label} data-reveal data-delay={index * 70}>
-                <div className="hx-svc-top"><span className="hx-icon"><Icon size={22} /></span><span className="hx-svc-count">{group.options.length.toLocaleString("fa-IR")} خدمت</span></div>
-                <h3>{group.label}</h3>
-                <p>{meta.text}</p>
-                <ul>{group.options.slice(0, 4).map(option => <li key={option}><Check size={14} />{option}</li>)}</ul>
-                <Link className="hx-textlink" href="/request">ثبت سفارش <ArrowUpLeft size={15} /></Link>
-              </article>
-            ); })}
-            <article className="hx-svc hx-svc-other" data-reveal data-delay="350">
-              <h3>چیزی که دنبالشی توی فهرست نبود؟</h3>
-              <p>پروژه‌ات رو توضیح بده؛ اگه توی حوزه‌ی کار ما باشه، برآورد و مسیر اجرا رو بررسی می‌کنیم.</p>
-              <Link className="hx-cta hx-cta-sm" href="/request">ثبت درخواست <ArrowUpLeft size={15} /></Link>
-            </article>
-          </div>
-        </div>
-      </section>
-      <section className="hx-section" id="process">
-        <div className="hx-wrap">
-          <div className="hx-head" data-reveal>
-            <h2><Words text="مسیر یک سفارش" /></h2>
-            <p>چهار مرحله‌ی مشخص، از اولین پیام تا تحویل نهایی.</p>
-          </div>
-          <ol className="hx-steps">
-            {steps.map(([title, text], index) => (
-              <li key={title} data-reveal data-delay={index * 80}><span>{(index + 1).toLocaleString("fa-IR")}</span><h3>{title}</h3><p>{text}</p></li>
-            ))}
-          </ol>
-        </div>
+      <div className="hx-wrap mt-lines" id="services">
+        {groups.map((group, i) => { const { icon: Icon, text } = groupMeta[i]; return (
+          <section className="mt-line" id={`line-${i + 1}`} key={group.label} style={line(i)} data-reveal>
+            <header><span className="mt-badge"><Icon size={22} /></span><div><small>خط {fa(i + 1)}</small><h2>{group.label}</h2><p>{text}</p></div></header>
+            <ol>{group.options.slice(0, 5).map(option => <li key={option}>{option}</li>)}</ol>
+            {group.options.length > 5 && (
+              <details><summary>{fa(group.options.length - 5)} ایستگاه دیگه</summary><ol>{group.options.slice(5).map(option => <li key={option}>{option}</li>)}</ol></details>
+            )}
+          </section>
+        ); })}
+      </div>
+      <section className="hx-wrap mt-trip" id="process">
+        <h2>مسیر سفارشت</h2>
+        <ol>{steps.map(([title, text], i) => <li key={title} data-reveal data-delay={i * 90}><b>{fa(i + 1)}</b><h3>{title}</h3><p>{text}</p></li>)}</ol>
       </section>
       <HelpedBar />
-      <section className="hx-section hx-contact" id="contact">
-        <div className="hx-wrap">
-          <div className="hx-cta-band" data-reveal>
-            <div><h2>پروژه‌ات رو توضیح بده.</h2><p>هزینه و محدوده‌ی کار رو قبل از شروع، شفاف اعلام می‌کنیم.</p></div>
-            <div className="hx-actions"><Link className="hx-cta hx-cta-lg" href="/request">ثبت سفارش <ArrowLeft size={19} /></Link><Link className="hx-ghost" href="/support">پشتیبانی</Link></div>
-          </div>
+      <section className="hx-wrap" id="contact">
+        <div className="mt-ticket" data-reveal>
+          <div><h2>بلیتت آماده‌ست.</h2><p>هزینه و محدوده‌ی کار قبل از حرکت اعلام می‌شه.</p></div>
+          <div className="hx-actions"><Link className="hx-cta" href="/request">ثبت سفارش <ArrowLeft size={18} /></Link><Link className="hx-ghost" href="/support">پشتیبانی</Link></div>
         </div>
       </section>
       <SiteFooter />
