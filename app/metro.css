@@ -54,3 +54,8 @@
 .hx .mt-post{display:block;margin-top:16px;padding:22px;border-radius:22px;border:1px solid #82c8ff24;background:#070d1c}
 .mt-post h2{margin:6px 0;font-size:20px}
 .mt-blog article h2,article.mt-blog h2{margin:28px 0 6px;font-size:22px;color:#5cd6ff}
+
+.mt-post .mt-text{white-space:pre-wrap;overflow-wrap:anywhere;margin:8px 0 0}
+.mt-form{display:flex;flex-direction:column;gap:10px;margin-top:16px}
+.mt-form input,.mt-form textarea{font:inherit;color:#eaf2ff;background:#070d1c;border:1px solid #82c8ff33;border-radius:14px;padding:12px 14px}
+.mt-post h2,.mt-blog h1{overflow-wrap:anywhere}
