@@ -8,6 +8,7 @@ const links = [
   { href: "/#services", label: "خدمات" },
   { href: "/pricing", label: "تعرفه" },
   { href: "/blog", label: "مقاله‌ها" },
+  { href: "/forum", label: "انجمن" },
   { href: "/subdomains", label: "ساب‌دامنه" },
   { href: "/#process", label: "طرز کار" },
   { href: "/support", label: "پشتیبانی" },
@@ -39,7 +40,7 @@ export function SiteFooter() {
       <div className="hx-wrap hx-foot">
         <Link className="hx-brand" href="/"><Image src="/nexvordev-logo.png" alt="لوگوی NexvorDEV" width={36} height={36} /><span>NexvorDEV</span></Link>
         <nav>
-          <Link href="/#services">خدمات</Link><Link href="/pricing">تعرفه</Link><Link href="/blog">مقاله‌ها</Link><Link href="/subdomains">ساب‌دامنه</Link><Link href="/#process">طرز کار</Link><Link href="/support">پشتیبانی</Link><Link href="/privacy">حریم خصوصی</Link><Link href="/terms">شرایط استفاده</Link>
+          <Link href="/#services">خدمات</Link><Link href="/pricing">تعرفه</Link><Link href="/blog">مقاله‌ها</Link><Link href="/forum">انجمن</Link><Link href="/subdomains">ساب‌دامنه</Link><Link href="/#process">طرز کار</Link><Link href="/support">پشتیبانی</Link><Link href="/privacy">حریم خصوصی</Link><Link href="/terms">شرایط استفاده</Link>
         </nav>
         <span className="hx-copy">© {new Date().getFullYear()} NexvorDEV</span>
       </div>
